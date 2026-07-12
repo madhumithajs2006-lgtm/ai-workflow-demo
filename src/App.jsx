@@ -1,122 +1,105 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { useState, useEffect } from "react";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [profile, setProfile] = useState({
+    name: "",
+    email: "",
+    age: "",
+    darkMode: false,
+  });
+
+  const [errors, setErrors] = useState({});
+
+  useEffect(() => {
+    const saved = localStorage.getItem("studentProfile");
+    if (saved) {
+      setProfile(JSON.parse(saved));
+    }
+  }, []);
+
+  const validate = (data) => {
+    const newErrors = {};
+
+    if (!data.name.trim()) {
+      newErrors.name = "Name is required";
+    }
+
+    if (!/\S+@\S+\.\S+/.test(data.email)) {
+      newErrors.email = "Enter a valid email";
+    }
+
+    if (data.age === "" || Number(data.age) < 18 || Number(data.age) > 60) {
+      newErrors.age = "Age must be between 18 and 60";
+    }
+
+    return newErrors;
+  };
+
+  const handleChange = (e) => {
+    const { name, value, type, checked } = e.target;
+
+    const updated = {
+      ...profile,
+      [name]: type === "checkbox" ? checked : value,
+    };
+
+    setProfile(updated);
+    setErrors(validate(updated));
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+
+    const validationErrors = validate(profile);
+
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    localStorage.setItem("studentProfile", JSON.stringify(profile));
+    alert("Settings saved successfully!");
+  };
+
+  const isValid = Object.keys(validate(profile)).length === 0;
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="container">
+      <h1>Student Profile Settings</h1>
 
-      <div className="ticks"></div>
+      <form onSubmit={handleSubmit} className="form">
+        <label>Name</label>
+        <input name="name" value={profile.name} onChange={handleChange} />
+        {errors.name && <p className="error">{errors.name}</p>}
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        <label>Email</label>
+        <input name="email" value={profile.email} onChange={handleChange} />
+        {errors.email && <p className="error">{errors.email}</p>}
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+        <label>Age</label>
+        <input
+          type="number"
+          name="age"
+          value={profile.age}
+          onChange={handleChange}
+        />
+        {errors.age && <p className="error">{errors.age}</p>}
+
+        <label className="checkbox">
+          <input
+            type="checkbox"
+            name="darkMode"
+            checked={profile.darkMode}
+            onChange={handleChange}
+          />
+          Enable Dark Mode
+        </label>
+
+        <button disabled={!isValid}>Save Settings</button>
+      </form>
+    </div>
+  );
 }
 
-export default App
+export default App;
